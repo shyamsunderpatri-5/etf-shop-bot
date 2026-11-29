@@ -1,0 +1,32 @@
+{% set d = data %}
+<section id="open-lots">
+  <div class="grid">
+    <div class="card"><div class="label">Open / pending</div><div class="value">{{ d.open_count }} / {{ d.pending_count }}</div></div>
+    <div class="card"><div class="label">Cost</div><div class="value">{{ d.total_cost | inr }}</div></div>
+    <div class="card"><div class="label">Market value</div><div class="value">{{ d.total_market_value | inr }}</div></div>
+    <div class="card"><div class="label">Unrealized P&amp;L</div><div class="value">{{ d.total_unrealized_pnl | inr(sign=True) }}</div>
+      <div class="sub">Quotes {{ d.quotes_updated_at or "never" }}</div></div>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th class="num">ID</th><th>ETF</th><th>Status</th><th>Bought</th><th class="num">Qty</th>
+      <th class="num">Buy</th><th class="num">Cost</th><th class="num">LTP</th><th class="num">Unrealized</th>
+      <th class="num">Target (+{{ d.target_profit_pct | num(1) }}%)</th><th class="num">To target</th><th>Progress</th><th>GTT</th></tr></thead>
+    <tbody>
+    {% for l in d.lots %}
+      <tr>
+        <td class="num">{{ l.id }}</td><td>{{ l.symbol }}</td><td>{{ l.status }}</td><td>{{ l.buy_date }}</td>
+        <td class="num">{{ l.quantity }}</td><td class="num">{{ l.buy_price | num }}</td><td class="num">{{ l.cost | inr }}</td>
+        <td class="num">{{ l.ltp | num }}</td>
+        <td class="num {{ 'pos' if (l.unrealized_pnl or 0) > 0 else ('neg' if (l.unrealized_pnl or 0) < 0 else '') }}">
+          {{ l.unrealized_pnl | inr(sign=True) }}{% if l.unrealized_pct is not none %} ({{ l.unrealized_pct | num }}%){% endif %}</td>
+        <td class="num">{{ l.target_price | num }}</td>
+        <td class="num">{% if l.dist_to_target_pct is not none %}{{ l.dist_to_target_pct | num }}%{% else %}—{% endif %}</td>
+        <td>{% if l.progress_pct is not none %}<span class="bar"><span style="width: {{ l.progress_pct | num(1) }}%"></span></span>{% else %}—{% endif %}</td>
+        <td class="muted">{{ l.gtt_id or "—" }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="13" class="muted">No open or pending lots.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>

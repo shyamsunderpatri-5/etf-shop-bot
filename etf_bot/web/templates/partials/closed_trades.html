@@ -1,0 +1,34 @@
+{% set d = data %}
+<section id="closed-trades">
+  <div class="grid">
+    <div class="card"><div class="label">Trades</div><div class="value">{{ d.trade_count }}</div>
+      <div class="sub">{{ d.win_count }} net wins · {{ d.win_rate | num(1) }}%</div></div>
+    <div class="card"><div class="label">Realized (gross)</div><div class="value">{{ d.total_realized_pnl | inr(sign=True) }}</div></div>
+    <div class="card"><div class="label">Charges</div><div class="value">{{ d.total_charges | inr }}</div></div>
+    <div class="card"><div class="label">Realized (net)</div><div class="value">{{ d.total_net_pnl | inr(sign=True) }}</div></div>
+    <div class="card"><div class="label">Avg return / hold</div><div class="value">{{ d.avg_return_pct | num }}%</div>
+      <div class="sub">{% if d.avg_hold_days is not none %}{{ d.avg_hold_days | num(1) }} days{% else %}—{% endif %}</div></div>
+  </div>
+  <p><a href="/export/closed.csv?mode={{ mode }}">Download CSV</a></p>
+  <div class="scroll"><table>
+    <thead><tr><th class="num">ID</th><th>ETF</th><th class="num">Qty</th><th>Bought</th><th class="num">Buy</th>
+      <th>Sold</th><th class="num">Sell</th><th class="num">Gross</th><th class="num">Charges</th><th class="num">Net</th>
+      <th class="num">Return</th><th class="num">Days</th><th>Notes</th></tr></thead>
+    <tbody>
+    {% for t in d.trades %}
+      <tr>
+        <td class="num">{{ t.id }}</td><td>{{ t.symbol }}</td><td class="num">{{ t.quantity }}</td>
+        <td>{{ t.buy_date }}</td><td class="num">{{ t.buy_price | num }}</td>
+        <td>{{ t.sell_date or "—" }}</td><td class="num">{{ t.sell_price | num }}</td>
+        <td class="num">{{ t.realized_pnl | inr(sign=True) }}</td><td class="num">{{ t.charges | inr }}</td>
+        <td class="num {{ 'pos' if t.net_pnl > 0 else ('neg' if t.net_pnl < 0 else '') }}">{{ t.net_pnl | inr(sign=True) }}</td>
+        <td class="num">{{ t.net_return_pct | num }}%</td>
+        <td class="num">{{ t.hold_days if t.hold_days is not none else "—" }}</td>
+        <td class="wrap muted">{{ t.notes }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="13" class="muted">No closed trades yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>

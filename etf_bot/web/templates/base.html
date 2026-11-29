@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+{% block head %}{% endblock %}
+<title>{% block title %}ETF Shop{% endblock %}</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#6b7280; --line:#e5e7eb;
+          --pos:#127a3e; --neg:#b42318; --accent:#2f5bd3; --live:#b42318; --paper:#2f5bd3; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#12151b; --card:#1b1f27; --ink:#e7e9ee; --muted:#9aa3b2; --line:#2b313c;
+            --pos:#4cc38a; --neg:#f07167; --accent:#7aa2ff; --live:#f07167; --paper:#7aa2ff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+         background:var(--bg); color:var(--ink); }
+  header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between;
+           padding:12px 20px; background:var(--card); border-bottom:1px solid var(--line); }
+  header h1 { font-size:16px; margin:0; }
+  main { padding:20px; max-width:1200px; margin:0 auto; }
+  a { color:var(--accent); text-decoration:none; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; font-weight:600;
+           border:1px solid currentColor; }
+  .badge.live { color:var(--live); } .badge.paper { color:var(--paper); }
+  .live-banner { background:var(--live); color:#fff; text-align:center; padding:4px; font-weight:600; }
+  nav.tabs { display:flex; gap:4px; flex-wrap:wrap; margin-bottom:16px; }
+  nav.tabs a { padding:6px 12px; border-radius:6px; border:1px solid var(--line); background:var(--card); }
+  nav.tabs a.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .modes a { margin-left:8px; }
+  .modes a.active { font-weight:700; text-decoration:underline; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:12px; margin-bottom:20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+  .card .label { color:var(--muted); font-size:12px; }
+  .card .value { font-size:18px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .card .sub { color:var(--muted); font-size:12px; }
+  table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line);
+          border-radius:8px; overflow:hidden; margin-bottom:20px; }
+  th, td { padding:7px 10px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap; }
+  th { font-size:12px; color:var(--muted); font-weight:600; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  td.wrap { white-space:normal; max-width:420px; }
+  .pos { color:var(--pos); } .neg { color:var(--neg); } .muted { color:var(--muted); }
+  .warn { background:#fff4e5; color:#7a4b00; border:1px solid #f5c27a; border-radius:6px;
+          padding:8px 12px; margin-bottom:16px; }
+  .bar { width:90px; height:6px; background:var(--line); border-radius:3px; display:inline-block; vertical-align:middle; }
+  .bar span { display:block; height:100%; background:var(--pos); border-radius:3px; }
+  .scroll { overflow-x:auto; }
+  svg.chart { width:100%; height:220px; background:var(--card); border:1px solid var(--line); border-radius:8px; }
+  form.inline { display:inline; } button { font:inherit; cursor:pointer; }
+  .login { max-width:340px; margin:12vh auto; }
+  .login input { width:100%; padding:8px; margin:8px 0 12px; font:inherit; }
+  .login button { width:100%; padding:8px; background:var(--accent); color:#fff; border:0; border-radius:6px; }
+  .error { color:var(--neg); }
+</style>
+</head>
+<body>
+{% block body %}{% endblock %}
+</body>
+</html>

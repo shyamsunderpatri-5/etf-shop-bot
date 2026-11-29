@@ -1,0 +1,18 @@
+{% set d = data %}
+<section id="daily-runs">
+  <div class="scroll"><table>
+    <thead><tr><th>Date</th><th>Status</th><th>Decision</th><th>Order</th><th class="num">Lot</th>
+      <th class="num">Attempts</th><th>Message</th><th>Updated</th></tr></thead>
+    <tbody>
+    {% for r in d.runs %}
+      <tr>
+        <td>{{ r.run_date }}</td><td>{{ r.status }}</td><td class="wrap">{{ r.decision_summary }}</td>
+        <td class="muted">{{ r.order_id or "—" }}</td><td class="num">{{ r.lot_id if r.lot_id is not none else "—" }}</td>
+        <td class="num">{{ r.attempts }}</td><td class="wrap muted">{{ r.message }}</td><td class="muted">{{ r.updated_at }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="8" class="muted">No runs recorded yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>

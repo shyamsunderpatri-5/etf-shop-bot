@@ -1,0 +1,59 @@
+{% set d = data %}
+{% macro pnl(v) %}<span class="{{ 'pos' if (v or 0) > 0 else ('neg' if (v or 0) < 0 else '') }}">{{ v | inr(sign=True) }}</span>{% endmacro %}
+<section id="overview">
+  {% if d.missing_ltp_count %}
+    <div class="warn">{{ d.missing_ltp_count }} open lot(s) have no stored quote; they are valued at cost and excluded from unrealized P&amp;L.</div>
+  {% endif %}
+  <div class="grid">
+    <div class="card"><div class="label">Total equity (net)</div><div class="value">{{ d.total_equity | inr }}</div>
+      <div class="sub">{{ pnl(d.total_equity - d.total_capital) }} · {{ d.total_return_pct | num }}%</div></div>
+    <div class="card"><div class="label">Unrealized P&amp;L</div><div class="value">{{ pnl(d.unrealized_pnl) }}</div>
+      <div class="sub">{{ d.unrealized_pct | num }}% on priced lots</div></div>
+    <div class="card"><div class="label">Realized P&amp;L (gross)</div><div class="value">{{ pnl(d.realized_pnl) }}</div>
+      <div class="sub">Net {{ d.net_realized_pnl | inr(sign=True) }} after {{ d.closed_charges | inr }} charges</div></div>
+    <div class="card"><div class="label">Cash available</div><div class="value">{{ d.cash | inr }}</div>
+      <div class="sub">Total charges paid {{ d.total_charges | inr }}</div></div>
+    <div class="card"><div class="label">Invested / market value</div><div class="value">{{ d.invested | inr }}</div>
+      <div class="sub">MV {{ d.market_value | inr }}</div></div>
+    <div class="card"><div class="label">Slots used</div><div class="value">{{ d.slots_used }} / {{ d.total_slots }}</div>
+      <div class="sub">{{ d.open_count }} open · {{ d.pending_count }} pending</div></div>
+    <div class="card"><div class="label">Slot size</div><div class="value">{{ d.slot_amount | inr }}</div>
+      <div class="sub">Capital {{ d.effective_capital | inr }}</div></div>
+    <div class="card"><div class="label">Win rate (net)</div><div class="value">{{ d.win_rate | num(1) }}%</div>
+      <div class="sub">{{ d.closed_count }} closed trades</div></div>
+  </div>
+
+  <h2>Equity curve</h2>
+  {% set ch = d.equity_chart %}
+  {% if ch.equity | length >= 2 %}
+    {% set lo = [ch.equity | min, ch.capital | min] | min %}
+    {% set hi = [ch.equity | max, ch.capital | max] | max %}
+    <svg class="chart" viewBox="0 -10 800 220" preserveAspectRatio="none" role="img"
+         aria-label="Equity curve {{ ch.dates[0] }} to {{ ch.dates[-1] }}">
+      <polyline fill="none" stroke="currentColor" stroke-opacity="0.35" stroke-dasharray="4 4" stroke-width="1.5"
+                points="{{ chart_points(ch.capital, lo=lo, hi=hi) }}"/>
+      <polyline fill="none" stroke="#2f5bd3" stroke-width="2"
+                points="{{ chart_points(ch.equity, lo=lo, hi=hi) }}"/>
+    </svg>
+    <p class="muted">{{ ch.dates[0] }} → {{ ch.dates[-1] }} · low {{ lo | inr }} · high {{ hi | inr }} · dashed = capital</p>
+  {% else %}
+    <p class="muted">Needs at least two daily snapshots (one is saved per run/reconcile).</p>
+  {% endif %}
+
+  <h2>Latest ranking</h2>
+  <p class="muted">Quotes updated {{ d.quotes_updated_at or "never" }}</p>
+  <div class="scroll"><table>
+    <thead><tr><th class="num">#</th><th>ETF</th><th class="num">LTP</th><th class="num">52W high</th>
+      <th class="num">Fall %</th><th class="num">Slots held</th><th>Source</th></tr></thead>
+    <tbody>
+    {% for q in d.quotes %}
+      <tr><td class="num">{{ q.rank if q.rank is not none else "—" }}</td><td>{{ q.symbol }}</td>
+        <td class="num">{{ q.ltp | num }}</td><td class="num">{{ q.high_52w | num }}</td>
+        <td class="num">{{ q.fall_pct | num }}</td><td class="num">{{ q.held_slots }}</td>
+        <td class="muted">{{ q.ltp_source or "" }}</td></tr>
+    {% else %}
+      <tr><td colspan="7" class="muted">No quotes stored yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block head %}<meta http-equiv="refresh" content="300">{% endblock %}
+{% block title %}{{ mode }} · ETF Shop{% endblock %}
+{% block body %}
+{% if mode == "LIVE" %}<div class="live-banner">LIVE account (real money). This view is read-only.</div>{% endif %}
+<header>
+  <h1>ETF Shop <span class="badge {{ mode_lower }}">{{ mode }}</span></h1>
+  <div class="modes">
+    View:
+    {% for m in ("PAPER", "LIVE") %}
+      <a href="/?mode={{ m }}&amp;tab={{ tab }}" class="{{ 'active' if m == mode else '' }}">{{ m }}{% if m == default_mode %} (bot){% endif %}</a>
+    {% endfor %}
+    <form class="inline" method="post" action="/logout"><button type="submit">Sign out</button></form>
+  </div>
+</header>
+<main>
+  <nav class="tabs">
+    {% set labels = {"overview": "Overview", "open-lots": "Open lots", "closed-trades": "Closed trades", "daily-runs": "Daily runs"} %}
+    {% for t in tabs %}
+      <a href="/?mode={{ mode }}&amp;tab={{ t }}" class="{{ 'active' if t == tab else '' }}">{{ labels[t] }}</a>
+    {% endfor %}
+  </nav>
+  {% if not data.db_exists %}
+    <div class="warn">No {{ mode }} database yet ({{ data.db_path }}). It is created by the first bot run.</div>
+  {% endif %}
+  {% include initial_partial %}
+</main>
+{% endblock %}

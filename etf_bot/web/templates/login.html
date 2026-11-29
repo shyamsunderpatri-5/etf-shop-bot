@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Sign in · ETF Shop{% endblock %}
+{% block body %}
+<main>
+  <form class="login card" method="post" action="/login" autocomplete="off">
+    <h1>ETF Shop dashboard</h1>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" required autofocus
+           autocomplete="current-password" maxlength="1024">
+    <button type="submit">Sign in</button>
+  </form>
+</main>
+{% endblock %}
